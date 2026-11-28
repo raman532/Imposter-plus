@@ -2758,17 +2758,29 @@ function renderGuest() {
 // HOME
 // ====================================================================
 function renderHome() {
+  // This page is mainly for guests. Hosting (and the settings that go with it) lives in the
+  // Imposter+ app; the in-browser host is kept behind a small link for people without the app.
   const saved = loadHost();
   $('#app').innerHTML = `<h1 style="font-size:48px;margin-top:30px">Imposter<span class="dot">+</span></h1>
     <p class="mute" style="font-size:18px">The party word game where everyone knows the secret word… except the imposter.</p>
+    <div class="card"><label style="margin-top:0;font-size:16px;color:var(--ink)">Join a game: enter the room code from the host's screen</label>
+      <div class="row"><input id="code" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;font-size:22px;letter-spacing:4px" autocomplete="off"><button class="primary" style="flex:0" onclick="joinCode()">Join</button></div>
+      <p class="mute small">Or just scan the QR code on the host's phone.</p></div>
     <div class="card"><h2 style="margin-top:0">How it works</h2>
-      <p>1. The host adds the players and shows a QR code.</p>
-      <p>2. Everyone scans it and taps their name. No app to install.</p>
+      <p>1. The host opens the Imposter+ app, adds the players, and shows a QR code.</p>
+      <p>2. Everyone scans it and taps their name. No app needed to join.</p>
       <p>3. Press and hold to see your secret word. The imposter only sees a hint.</p>
       <p>4. Each player gives one clue. Discuss, vote, and catch the imposter!</p></div>
-    ${saved && saved.players && saved.players.length ? `<button class="primary wide" onclick="startHost(false)">Continue game ${esc(saved.room)}</button><button class="wide" onclick="startHost(true)">Host a new game</button>` : `<button class="primary wide" onclick="startHost(true)">Host a game</button>`}
-    <div class="card"><label style="margin-top:0">Joining someone's game? Enter the room code</label>
-      <div class="row"><input id="code" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase"><button class="teal" style="flex:0" onclick="location.search='?join='+$('#code').value.trim().toUpperCase()+(params.get('sig')?'&sig='+params.get('sig'):'')">Join</button></div></div>`;
+    <details class="card"><summary class="mute">No app? Host in this browser instead</summary>
+      <p class="mute small">Keep this screen open for the whole game. Only the host should use this.</p>
+      ${saved && saved.players && saved.players.length ? `<button class="wide" onclick="startHost(false)">Continue browser game ${esc(saved.room)}</button>` : ''}
+      <button class="wide" onclick="startHost(true)">Host a game in this browser</button></details>`;
+}
+// Room codes from the app open the Firebase guest page; old browser-hosted rooms still work via ?join=.
+function joinCode() {
+  const c = $('#code').value.trim().toUpperCase().replace(/[^A-Z]/g, '');
+  if (c.length !== 5) return;
+  location.href = 'play/?r=' + c;
 }
 
 if (params.get('join')) startGuest(params.get('join'));

@@ -94,7 +94,8 @@ function draw() {
   let html = `<h1>Imposter<span class="dot">+</span></h1><p class="mute">Room <b>${esc(code)}</b> · <span style="color:${S.online ? 'var(--accent2)' : 'var(--bad)'}">● ${S.online ? 'online' : 'connecting'}</span></p>`;
   if (S.err) html += `<div class="banner">${esc(S.err)}</div>`;
   const pub = S.pub;
-  if (!code) html += `<div class="card center"><p>Scan the QR code on the host's phone to join a game.</p></div>`;
+  if (!code) html += `<div class="card"><p>Scan the QR code on the host's phone, or enter the room code.</p>
+    <div class="row"><input id="code" maxlength="5" placeholder="ABCDE" style="text-transform:uppercase;font-size:22px;letter-spacing:4px" autocomplete="off"><button class="primary" style="flex:0" onclick="location.search='?r='+document.getElementById('code').value.trim().toUpperCase()">Join</button></div></div>`;
   else if (S.meta === undefined || !S.uid) html += `<div class="card center"><p>Joining…</p></div>`;
   else if (S.meta === null || !pub) html += `<div class="card center"><p>Can't find room ${esc(code)}.</p><p class="mute small">Check the code, or scan the QR code again.</p></div>`;
   else if (!myPid) {
