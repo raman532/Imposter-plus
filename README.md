@@ -18,20 +18,27 @@ word. No install needed for guests.
 - Host can play too; host can show cards on their own screen for players without phones
 
 ## Layout
-- `web/` – source for the guest page (and a browser version of the host)
-- `docs/` – built page served by GitHub Pages (`npm run build` in `web/` writes it)
-- `app/` – Expo host app (coming next)
+- `app/` – Expo host app (React Native). See `app/README.md` to run it in Expo Go and build for the stores.
+- `web/` – source for the guest page (`web/src/play.js`) and the original browser-only version
+- `docs/` – built pages served by GitHub Pages (`npm run build` in `web/` writes it)
+  - `docs/play/` – guest page the app's QR code opens
+  - `docs/` – browser-only version (host and guests in the browser, no app)
+- `database.rules.json` – Firebase Realtime Database security rules
 
 ## Develop
 ```
 cd web
 npm install
-PUBLIC_URL=https://raman532.github.io/imposter-plus/ npm run build
+PUBLIC_URL=https://raman532.github.io/Imposter-plus/ npm run build
 node test/serve.js &      # local signalling server :9000 + static server :8080
 npm test                  # host + 4 simulated guest phones, end to end
 ```
 Open http://127.0.0.1:8080/?sig=127.0.0.1:9000 to play against the local servers.
 
-## How phones sync (current prototype)
-The host's device is the game server. Guests link to it directly with WebRTC via
-the free public PeerJS service. Keep the host screen open during a game.
+## How phones sync
+**App version:** Firebase Realtime Database with anonymous sign-in. The host app
+writes the game state; each guest can only claim a free name, vote, and read
+their own secret word (enforced by `database.rules.json`).
+
+**Browser-only version:** the host's browser is the game server and guests link
+to it directly with WebRTC via the free public PeerJS service.

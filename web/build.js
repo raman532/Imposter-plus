@@ -11,3 +11,18 @@ html=html.replace('/*PUBLIC_URL*/',process.env.PUBLIC_URL||'');
 fs.writeFileSync(OUT+'/index.html',html);
 for(const f of ['manifest.webmanifest','icon.svg','icon-192.png','icon-512.png','sw.js']) fs.copyFileSync('src/'+f,OUT+'/'+f);
 console.log('built',html.length);
+
+// Firebase guest page (opened from the Expo host app's QR code) -> docs/play/index.html
+const esbuild=require('esbuild');
+const bundle=esbuild.buildSync({entryPoints:['src/play.js'],bundle:true,minify:true,format:'iife',target:'es2019',write:false,legalComments:'none'}).outputFiles[0].text;
+const css=fs.readFileSync('src/style.css.part','utf8');
+const play=`<!DOCTYPE html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no">
+<meta name="theme-color" content="#14102a"><title>Imposter+ · join the game</title>
+<link rel="icon" href="../icon.svg">
+${css}</head><body><main id="app"></main>
+<script>${bundle.replace(/<\/script/gi,'<\\/script')}</script></body></html>`;
+fs.mkdirSync(OUT+'/play',{recursive:true});
+fs.writeFileSync(OUT+'/play/index.html',play);
+console.log('built play',play.length);

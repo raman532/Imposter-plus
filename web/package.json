@@ -11,6 +11,8 @@
     "qrcode-generator": "2.0.4"
   },
   "devDependencies": {
+    "esbuild": "^0.28.2",
+    "firebase": "^13.4.0",
     "peer": "1.0.2",
     "puppeteer-core": "^24.0.0"
   }

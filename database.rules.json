@@ -1,0 +1,51 @@
+{
+  "rules": {
+    "rooms": {
+      "$room": {
+        "meta": {
+          ".read": true,
+          ".write": "auth != null && (!data.exists() || data.child('hostUid').val() === auth.uid)"
+        },
+        "pub": {
+          ".read": true,
+          ".write": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid"
+        },
+        "host": {
+          ".read": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid",
+          ".write": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid"
+        },
+        "players": {
+          ".read": true,
+          ".write": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid",
+          "$pid": {
+            "uid": {
+              ".write": "auth != null && data.parent().child('name').exists() && ((!data.exists() && newData.val() === auth.uid) || (data.val() === auth.uid && !newData.exists()))"
+            }
+          }
+        },
+        "secrets": {
+          ".read": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid",
+          ".write": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid",
+          "$uid": { ".read": "auth != null && auth.uid === $uid" }
+        },
+        "votes": {
+          ".read": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid",
+          ".write": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid",
+          "$pid": {
+            ".read": "auth != null && root.child('rooms').child($room).child('players').child($pid).child('uid').val() === auth.uid",
+            ".write": "auth != null && root.child('rooms').child($room).child('players').child($pid).child('uid').val() === auth.uid && root.child('rooms').child($room).child('pub/phase').val() === 'vote' && root.child('rooms').child($room).child('players').child(newData.val()).exists() && newData.val() !== $pid"
+          }
+        },
+        "seen": {
+          ".read": true,
+          ".write": "auth != null && root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid",
+          "$pid": { ".write": "auth != null && root.child('rooms').child($room).child('players').child($pid).child('uid').val() === auth.uid" }
+        },
+        "online": {
+          ".read": true,
+          "$pid": { ".write": "auth != null && (root.child('rooms').child($room).child('players').child($pid).child('uid').val() === auth.uid || root.child('rooms').child($room).child('meta/hostUid').val() === auth.uid)" }
+        }
+      }
+    }
+  }
+}

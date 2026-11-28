@@ -2570,7 +2570,7 @@ function finishRound(guessRight) {
 
 // ----- host rendering -----
 // Inside the store app the page runs from the phone itself, so the QR must point at the public guest page.
-const PUBLIC_URL = 'https://raman532.github.io/imposter-plus/';
+const PUBLIC_URL = 'https://raman532.github.io/Imposter-plus/';
 function baseUrl() { return /^https?:$/.test(location.protocol) && !window.Capacitor ? location.origin + location.pathname : PUBLIC_URL; }
 function joinUrl() { return baseUrl() + '?join=' + H.room + (params.get('sig') ? '&sig=' + params.get('sig') : ''); }
 function qrSvg(text) { const q = qrcode(0, 'M'); q.addData(text); q.make(); return q.createSvgTag({ cellSize: 6, margin: 2, scalable: true }); }

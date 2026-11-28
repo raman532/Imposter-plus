@@ -1,3 +1,4 @@
 node_modules/
 web/test/*.png
 .DS_Store
+*-debug.log
