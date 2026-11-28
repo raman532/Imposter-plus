@@ -175,13 +175,14 @@ function JoinCard({ code, room, players, uid, act, collapsible }) {
               return (
                 <View key={p.id} style={[s.name, isMe && { borderColor: C.accent }]}>
                   <Text style={s.nameText}>{p.name}</Text>
-                  <Text style={[s.tag, p.uid && { color: C.teal }]}>{isMe ? 'host (you)' : p.uid ? (online ? 'joined ✓' : 'joined · offline') : 'waiting'}</Text>
+                  <Text style={[s.tag, p.uid && { color: C.teal }]}>{isMe ? 'host (you)' : p.uid ? (players.some(o => o.id !== p.id && o.uid === p.uid) ? 'shared phone ✓' : online ? 'joined ✓' : 'joined · offline') : 'no phone yet'}</Text>
                   {p.uid && !isMe ? <Pressable onPress={act(() => H.resetClaim(code, p.id))} style={s.reset}><Text style={{ color: C.bad, fontSize: 12, fontWeight: '600' }}>Reset</Text></Pressable> : null}
                 </View>
               );
             })}
           </View>
           <Text style={[s.small, s.mute]}>Someone tapped the wrong name? Hit Reset and they can pick again.</Text>
+          <Text style={[s.small, s.mute]}>No phone? Their card can be shown on this phone during the round, or a guest can tap "Add a player without a phone" to play for them.</Text>
           <Text style={s.label}>I'm playing too, as:</Text>
           <Chips options={['', ...players.map(p => p.id)]} labels={['Not playing', ...players.map(p => p.name)]} value={me || ''}
             disabled={id => id && players.find(p => p.id === id).uid && players.find(p => p.id === id).uid !== uid}
@@ -214,7 +215,8 @@ function Play({ code, room, players, uid, act }) {
         {!pub.endsAt && <Btn label={`Start ${Math.round(pub.settings.timer / 60)}-min discussion timer`} onPress={act(() => H.startTimer(code, pub.settings.timer))} />}
         <Btn kind="teal" label="Start voting" onPress={act(() => H.openVote(code))} />
       </Card>
-      <Text style={s.h2}>Show a word on this phone</Text>
+      <Text style={s.h2}>Players without a phone</Text>
+      <Text style={[s.small, s.mute]}>Tap a name, pass the phone, they hold to see their word, then hide it.</Text>
       <View style={s.grid}>
         {players.map(p => (
           <Pressable key={p.id} style={s.name} onPress={() => { tap(); setShown(p.id); }}>
@@ -247,7 +249,7 @@ function Vote({ code, room, players, act }) {
       <Card style={s.centerBox}>
         <Text style={s.h2}>Voting 🗳️</Text>
         <Text style={[s.p, s.centerText]}>Everyone votes on their own phone for who they think the imposter is.</Text>
-        <Text style={{ color: C.ink, fontSize: 30, fontWeight: '800', marginTop: 6 }}>{phoneVotes} <Text style={[s.mute, { fontSize: 16 }]}>of {phones} phones voted</Text></Text>
+        <Text style={{ color: C.ink, fontSize: 30, fontWeight: '800', marginTop: 6 }}>{phoneVotes} <Text style={[s.mute, { fontSize: 16 }]}>of {phones} players on phones voted</Text></Text>
       </Card>
       {me ? (
         <Card>
@@ -260,7 +262,7 @@ function Vote({ code, room, players, act }) {
       {noPhone.length > 0 && (
         <Card>
           <Text style={s.h2}>Votes for players without a phone</Text>
-          <Text style={[s.small, s.mute]}>Pick the voter, then who they vote for.</Text>
+          <Text style={[s.small, s.mute]}>Pass the phone: tap their name, then who they vote for.</Text>
           <Chips options={noPhone.map(p => p.id)} labels={noPhone.map(p => p.name + (votes[p.id] ? ' ✓' : ''))} value={voter} onChange={setVoter} />
           {voter && <View style={[s.grid, { marginTop: 10 }]}>{players.filter(p => p.id !== voter).map(p => (
             <Pressable key={p.id} style={[s.name, votes[voter] === p.id && s.sel]} onPress={act(async () => { await H.castVote(code, voter, p.id); setVoter(null); })}><Text style={s.nameText}>{p.name}</Text></Pressable>

@@ -29,8 +29,13 @@ for(let i=0;i<gs.length;i++){const g=gs[i];await g.waitForFunction(()=>document.
  await g.evaluate(n=>[...document.querySelectorAll('button.name')].find(x=>x.textContent.startsWith(n)).click(),names[i]);
  await g.waitForFunction(()=>document.body.innerText.includes("You're in"),{timeout:10000});}
 // double tap on your own name must not show an error
-const dbl=await gs[0].evaluate(async()=>{const id=Object.entries(__S.players).find(([k,v])=>v.uid===__S.uid)[0];await window.claim(id);return document.querySelector('.banner')?document.querySelector('.banner').textContent:'no error'});
+const dbl=await gs[0].evaluate(async()=>{const id=__S.mine[0];await window.claim(id);return document.querySelector('.banner')?document.querySelector('.banner').textContent:'no error'});
 console.log('re-tap own name ->',dbl);
+// Ben's phone also plays for Faiz (no phone)
+await gs[0].evaluate(()=>window.addMode(true));await sleep(300);
+await gs[0].evaluate(()=>[...document.querySelectorAll('button.name')].find(x=>x.textContent.startsWith('Faiz')).click());
+await gs[0].waitForFunction(()=>__S.mine.length===2,{timeout:10000});
+console.log('Ben phone plays for:',await gs[0].evaluate(()=>__S.mine.map(id=>__S.players[id].name).join(',')));
 // steal: Chitra's phone tries to claim Ben via direct write
 const steal=await gs[1].evaluate(async()=>{try{await window.claim(Object.entries(__S.players).find(([k,v])=>v.name==='Ben')[0]);}catch(e){} return [document.querySelector('.banner')&&document.querySelector('.banner').textContent, Object.values(__S.players).find(p=>p.uid===__S.uid).name]});
 console.log('steal attempt ->',JSON.stringify(steal));
@@ -38,15 +43,17 @@ await sleep(800);
 console.log('host sees:',await host.evaluate(()=>document.body.innerText.match(/Players · \d+\/\d+ joined/)[0]));
 await clickText(host,'Start round 1');
 await sleep(1500);
-for(const g of gs){await g.waitForFunction(()=>!!document.querySelector('#reveal'),{timeout:10000})}
-const secrets=[];for(const g of gs)secrets.push(await g.evaluate(()=>__S.secret));
-console.log('secrets',JSON.stringify(secrets.map(s=>s.imposter?'IMP:'+s.hint:s.word)));
+for(const g of gs){await g.waitForFunction(()=>!!document.querySelector('[data-pid]'),{timeout:10000})}
+const secrets=[];for(const g of gs)secrets.push(await g.evaluate(()=>__S.mine.map(id=>[__S.players[id].name,__S.secrets[id]])));
+console.log('secrets',JSON.stringify(secrets.map(l=>l.map(([n,s])=>n+'='+(s.imposter?'IMP:'+s.hint:s.word)))));
+console.log('shared phone shows cards:',await gs[0].evaluate(()=>document.querySelectorAll('.reveal').length), 'pass prompt:', await gs[0].evaluate(()=>document.body.innerText.includes('Pass the phone to Faiz')));
+await gs[0].screenshot({path:'/tmp/t2/guest-shared.png',fullPage:true});
 // can a guest read someone else's secret? try reading whole secrets node
 const leak=await gs[0].evaluate(async()=>{const r=await fetch(`http://127.0.0.1:9001/rooms/${new URLSearchParams(location.search).get('r')}/secrets.json?ns=demo-imposter`);return r.status});
 console.log('unauthenticated read of all secrets status',leak);
-const box=await (await gs[0].$('#reveal')).boundingBox();
+const box=await (await gs[0].$('[data-pid]')).boundingBox();
 await gs[0].mouse.move(box.x+50,box.y+50);await gs[0].mouse.down();await sleep(300);
-const vis=await gs[0].evaluate(()=>!document.querySelector('#reveal .back').classList.contains('hide'));
+const vis=await gs[0].evaluate(()=>!document.querySelector('.reveal .back').classList.contains('hide'));
 await gs[0].screenshot({path:'/tmp/t2/guest-reveal.png'});
 await gs[0].mouse.up();
 console.log('reveal while held',vis);
@@ -54,15 +61,18 @@ await sleep(800);
 console.log('host peek count:',await host.evaluate(()=>document.body.innerText.match(/\d+ of \d+ have peeked/)[0]));
 await host.screenshot({path:'/tmp/t2/host-play.png',fullPage:true});
 // reload a guest: should keep name + secret
-await gs[2].reload();await gs[2].waitForFunction(()=>!!document.querySelector('#reveal'),{timeout:15000});
+await gs[2].reload();await gs[2].waitForFunction(()=>!!document.querySelector('[data-pid]'),{timeout:15000});
 console.log('Dev after reload:',await gs[2].evaluate(()=>document.body.innerText.includes('Hi Dev')));
 await clickText(host,'Start voting');
 await sleep(1000);
 // try voting for self (should be rejected by rules) then vote for someone else
 for(let i=0;i<gs.length;i++){const g=gs[i];await g.waitForFunction(()=>document.body.innerText.includes("Who's the imposter?"),{timeout:10000});
  const target=i===0?'Chitra':'Ben';await g.evaluate(t=>[...document.querySelectorAll('button.name')].find(x=>x.textContent===t).click(),target);}
+// Faiz votes on Ben's phone (second grid)
+await gs[0].evaluate(()=>{const fid=__S.mine[1];window.vote(fid,Object.keys(__S.players).find(k=>__S.players[k].name==='Dev'))});await sleep(600);
+console.log('Faiz vote saved on Ben phone:',await gs[0].evaluate(()=>__S.players[__S.votes[__S.mine[1]]].name));
 await sleep(1000);
-console.log('vote count:',await host.evaluate(()=>document.body.innerText.match(/\d+\s+of \d+ phones voted/)[0]));
+console.log('vote count:',await host.evaluate(()=>document.body.innerText.match(/\d+\s+of \d+ players on phones voted/)[0]));
 await gs[0].screenshot({path:'/tmp/t2/guest-vote.png'});
 await clickText(host,'Reveal the imposter');
 await sleep(1200);
@@ -74,7 +84,7 @@ await sleep(1200);
 console.log('guest scores',JSON.stringify(await gs[1].evaluate(()=>__S.pub.result.scores)));
 await host.screenshot({path:'/tmp/t2/host-result.png',fullPage:true});
 await clickText(host,'Next round');await sleep(1500);
-console.log('round2 guests have new secret:',JSON.stringify(await Promise.all(gs.map(g=>g.evaluate(()=>!!__S.secret&&__S.pub.roundNo)))));
+console.log('round2 guests have new secret:',JSON.stringify(await Promise.all(gs.map(g=>g.evaluate(()=>__S.mine.map(id=>__S.secrets[id]&&__S.secrets[id].round).join('+'))))));
 // host app reload resumes room
 await host.reload();await host.waitForFunction(()=>document.body.innerText.includes('Continue game'),{timeout:20000});
 await clickText(host,'Continue game '+code);await host.waitForFunction(()=>document.body.innerText.includes('gives the first clue'),{timeout:15000});

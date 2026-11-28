@@ -80,29 +80,31 @@ export async function startRound(code, room) {
   const host = room.host || {};
   const { round, usedWords } = newRound(ids, room.pub.settings, host.usedWords || []);
   const nameOf = nameLookup(room);
+  const roundNo = (room.pub.roundNo || 0) + 1;
   await update(r(code), {
     'host/round': round,
     'host/usedWords': usedWords,
     'pub/phase': 'play',
-    'pub/roundNo': (room.pub.roundNo || 0) + 1,
+    'pub/roundNo': roundNo,
     'pub/starter': nameOf(round.starter),
     'pub/endsAt': null,
     'pub/result': null,
     votes: null,
     seen: null,
-    secrets: buildSecrets(room, round),
+    secrets: buildSecrets(room, round, roundNo),
   });
 }
 
-// One secret per signed-in phone, readable only by that phone.
-export function buildSecrets(room, round) {
+// Secrets are grouped by phone (sign-in id), then by player. A phone can only read its own group,
+// and one phone may hold several players (people without a phone sharing it).
+export function buildSecrets(room, round, roundNo = room.pub.roundNo) {
   if (!round) return null;
   const nameOf = nameLookup(room);
   const out = {};
   playerList(room).forEach(p => {
     if (!p.uid) return;
     const s = secretFor(round, p.id, nameOf, room.pub.settings.hint);
-    if (s) out[p.uid] = { ...s, pid: p.id };
+    if (s) (out[p.uid] = out[p.uid] || {})[p.id] = { ...s, round: roundNo };
   });
   return out;
 }
