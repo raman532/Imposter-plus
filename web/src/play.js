@@ -63,17 +63,27 @@ function setPresence() {
   onDisconnect(r).remove().then(() => set(r, true)).catch(() => {});
 }
 
+let claiming = false;
 async function claim(pid) {
-  S.err = null;
+  // A second tap (or a slow network) must not report the guest's own claim as someone else's.
+  if (claiming || pid === myPid) return;
+  claiming = true; S.err = null; render();
+  const prev = myPid;
   try {
-    const prev = myPid;
-    const res = await runTransaction(R(`players/${pid}/uid`), cur => (cur && cur !== S.uid ? undefined : S.uid));
-    if (!res.committed) S.err = 'That name was just taken. Ask the host to reset it if that is you.';
-    else if (prev && prev !== pid) await set(R(`players/${prev}/uid`), null); // switching names: free the old one
+    const res = await runTransaction(R(`players/${pid}/uid`), cur => {
+      if (cur === S.uid) return undefined; // already ours: nothing to write
+      if (cur) return undefined;           // someone else has it
+      return S.uid;
+    });
+    const owner = res.snapshot.val();
+    if (owner !== S.uid) S.err = 'That name is already taken. Ask the host to reset it if that is you.';
+    else if (prev && prev !== pid) await set(R(`players/${prev}/uid`), null).catch(() => {}); // switching names: free the old one
   } catch {
-    S.err = 'That name is already taken. Ask the host to reset it if that is you.';
+    const owner = ((S.players || {})[pid] || {}).uid;
+    if (owner !== S.uid) S.err = owner ? 'That name is already taken. Ask the host to reset it if that is you.' : "Couldn't save your name. Check your connection and tap it again.";
+  } finally {
+    claiming = false; render();
   }
-  render();
 }
 async function release() { if (myPid) { await set(R(`online/${myPid}`), null).catch(() => {}); await set(R(`players/${myPid}/uid`), null).catch(() => {}); presenceFor = null; } }
 async function vote(target) { if (!myPid) return; try { await set(R(`votes/${myPid}`), target); } catch { S.err = 'Voting is closed.'; render(); } }
@@ -88,7 +98,7 @@ function draw() {
   else if (S.meta === undefined || !S.uid) html += `<div class="card center"><p>Joining…</p></div>`;
   else if (S.meta === null || !pub) html += `<div class="card center"><p>Can't find room ${esc(code)}.</p><p class="mute small">Check the code, or scan the QR code again.</p></div>`;
   else if (!myPid) {
-    html += `<h2>Tap your name</h2><div class="grid">${roster().map(p => `<button class="name ${p.uid ? 'taken' : ''}" ${p.uid ? 'disabled' : ''} onclick="claim('${esc(p.id)}')">${esc(p.name)}${p.uid ? '<span class="tag">taken</span>' : ''}</button>`).join('')}</div>
+    html += `<h2>Tap your name</h2>${claiming ? '<p class="mute small">Saving…</p>' : ''}<div class="grid">${roster().map(p => `<button class="name ${p.uid ? 'taken' : ''}" ${p.uid || claiming ? 'disabled' : ''} onclick="claim('${esc(p.id)}')">${esc(p.name)}${p.uid ? '<span class="tag">taken</span>' : ''}</button>`).join('')}</div>
       <p class="mute small">Your name isn't here? Ask the host to add it.</p>`;
   } else {
     const me = S.players[myPid];

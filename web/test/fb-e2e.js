@@ -28,6 +28,9 @@ for(let i=0;i<gs.length;i++){const g=gs[i];await g.waitForFunction(()=>document.
  if(i==0){const asha=await g.evaluate(()=>[...document.querySelectorAll('button.name')].find(x=>x.textContent.startsWith('Asha')).disabled);console.log('host name locked for guests:',asha);await g.screenshot({path:'/tmp/t2/guest-pick.png'})}
  await g.evaluate(n=>[...document.querySelectorAll('button.name')].find(x=>x.textContent.startsWith(n)).click(),names[i]);
  await g.waitForFunction(()=>document.body.innerText.includes("You're in"),{timeout:10000});}
+// double tap on your own name must not show an error
+const dbl=await gs[0].evaluate(async()=>{const id=Object.entries(__S.players).find(([k,v])=>v.uid===__S.uid)[0];await window.claim(id);return document.querySelector('.banner')?document.querySelector('.banner').textContent:'no error'});
+console.log('re-tap own name ->',dbl);
 // steal: Chitra's phone tries to claim Ben via direct write
 const steal=await gs[1].evaluate(async()=>{try{await window.claim(Object.entries(__S.players).find(([k,v])=>v.name==='Ben')[0]);}catch(e){} return [document.querySelector('.banner')&&document.querySelector('.banner').textContent, Object.values(__S.players).find(p=>p.uid===__S.uid).name]});
 console.log('steal attempt ->',JSON.stringify(steal));
