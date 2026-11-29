@@ -9,7 +9,10 @@
     "backgroundColor": "#14102a",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "com.raman532.imposterplus"
+      "bundleIdentifier": "com.raman532.imposterplus",
+      "infoPlist": {
+        "ITSAppUsesNonExemptEncryption": false
+      }
     },
     "android": {
       "package": "com.raman532.imposterplus",
@@ -22,6 +25,11 @@
     },
     "web": {
       "favicon": "./assets/favicon.png"
+    },
+    "extra": {
+      "eas": {
+        "projectId": "c7e17b69-8597-46e0-82d4-aff465bb6eb6"
+      }
     }
   }
 }
