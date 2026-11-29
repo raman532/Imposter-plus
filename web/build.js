@@ -26,3 +26,7 @@ ${css}</head><body><main id="app"></main>
 fs.mkdirSync(OUT+'/play',{recursive:true});
 fs.writeFileSync(OUT+'/play/index.html',play);
 console.log('built play',play.length);
+
+// Static pages for the App Store listing -> docs/privacy/ and docs/support/
+for(const p of ['privacy','support']){fs.mkdirSync(OUT+'/'+p,{recursive:true});fs.copyFileSync('src/pages/'+p+'.html',OUT+'/'+p+'/index.html');}
+console.log('built privacy + support pages');

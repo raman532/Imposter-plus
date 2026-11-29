@@ -1,0 +1,23 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1024" height="1024" viewBox="0 0 1024 1024"><defs>
+  <radialGradient id="bg" cx="50%" cy="38%" r="75%"><stop offset="0" stop-color="#2c2457"/><stop offset="1" stop-color="#14102a"/></radialGradient>
+  <filter id="sh" x="-30%" y="-30%" width="160%" height="160%"><feDropShadow dx="0" dy="0" stdDeviation="26" flood-color="#000" flood-opacity="0.55"/></filter>
+  <clipPath id="clip"><rect width="1024" height="1024"/></clipPath>
+</defs><g clip-path="url(#clip)"><g transform="translate(512 540) scale(0.62) translate(-512 -560)">
+    <circle cx="250" cy="560" r="100" fill="#6b6390"/>
+  <path d="M88 1700 V815.7 A162 137.7 0 0 1 412 815.7 V1700 Z" fill="#6b6390"/>
+    <circle cx="774" cy="560" r="100" fill="#6b6390"/>
+  <path d="M612 1700 V815.7 A162 137.7 0 0 1 936 815.7 V1700 Z" fill="#6b6390"/>
+    <g filter="url(#sh)"><circle cx="512" cy="470" r="145" fill="#ffcf4a"/>
+  <path d="M277.1 1700 V840.765 A234.9 199.665 0 0 1 746.9 840.765 V1700 Z" fill="#ffcf4a"/></g>
+    <path d="M361.2 426.505
+      Q436.6 383.875 512 423.46
+      Q587.4 383.875 662.8 426.505
+      Q670.34 514.81 579.86 517.855
+      Q530.096 520.9 512 487.405
+      Q493.904 520.9 444.14 517.855
+      Q353.65999999999997 514.81 361.2 426.505 Z" fill="#14102a"/>
+    <ellipse cx="441.124" cy="462" rx="34.8" ry="21.75" fill="#f4f0ff"/>
+       <circle cx="425.17400000000004" cy="464" r="13.775" fill="#14102a"/><ellipse cx="582.876" cy="462" rx="34.8" ry="21.75" fill="#f4f0ff"/>
+       <circle cx="566.9259999999999" cy="464" r="13.775" fill="#14102a"/>
+    <rect x="730" y="214.6" width="140" height="30.8" rx="15.4" fill="#ff6b8b"/>
+          <rect x="784.6" y="160" width="30.8" height="140" rx="15.4" fill="#ff6b8b"/></g></g></svg>

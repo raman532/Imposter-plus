@@ -10,6 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.raman532.imposterplus",
+      "buildNumber": "2",
       "infoPlist": {
         "ITSAppUsesNonExemptEncryption": false
       }
@@ -17,7 +18,7 @@
     "android": {
       "package": "com.raman532.imposterplus",
       "adaptiveIcon": {
-        "backgroundColor": "#2e3a7a",
+        "backgroundColor": "#14102a",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "backgroundImage": "./assets/android-icon-background.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
