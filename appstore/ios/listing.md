@@ -71,7 +71,20 @@ Words already in the name ("imposter", "party", "word", "game") are left out on 
 - Sign-in required: **No** (no accounts)
 - Notes (paste):
 ```
-Imposter+ is a party game. The host uses this app; other players join from their own phone's browser by scanning the QR code shown in the lobby (the page is https://raman532.github.io/Imposter-plus/play/). To test alone: start a game, add 3+ names, then open the QR link on another device or a desktop browser and tap a name. You can also start a round and tap a player's name under "Players without a phone" to show their word on the host screen, so the whole game can be played from one device. No login is needed.
+Imposter+ is a party game. Everything the app does is visible from its first screen; there are no hidden, locked, unlockable, paid, date-gated or region-gated features, no remote configuration or feature flags, no over-the-air code updates, and no debug menus or secret gestures. No login is needed.
+
+The host uses this app. Other players join from their own phone's browser by scanning the QR code shown in the lobby; that guest page (https://raman532.github.io/Imposter-plus/play/?r=ROOMCODE) only lets a guest pick their name, press and hold to see their word, and vote.
+
+To test the whole game on this one device:
+1. Tap "Host a new game".
+2. Type 3 or more names (one per line) and tap "Save names". The QR code, player list and settings appear.
+3. Tap "Start round 1".
+4. Under "Players without a phone", tap a name, then press and hold the card to see that player's word (one player sees "You're the imposter").
+5. Optionally start the discussion timer, then tap "Start voting".
+6. Under "Votes for players without a phone", tap a player, then who they vote for. Repeat for each player.
+7. Tap "Reveal the imposter", then "Guessed it"/"Missed" or "Count the points" to see the scores. "Next round" starts again.
+The "⋯" button at the top right is the only menu (Back to lobby, Reset scores, New game).
+To see the guest side, open the QR link on any other phone or a desktop browser and tap a name.
 ```
 - Contact: your name, phone and email (only Apple sees these).
 

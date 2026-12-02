@@ -9,7 +9,9 @@ import { firebaseConfig } from './firebaseConfig';
 
 export const isConfigured = !String(firebaseConfig.apiKey).includes('REPLACE_ME');
 
-const emulatorHost = process.env.EXPO_PUBLIC_FB_EMULATOR; // e.g. "127.0.0.1", for local testing only
+// Local testing only: the web export used by web/test/fb-e2e.js can point at the Firebase emulator.
+// iOS and Android builds always use the production project; there is no switch or remote config.
+const emulatorHost = Platform.OS === 'web' ? process.env.EXPO_PUBLIC_FB_EMULATOR : undefined;
 const config = emulatorHost
   ? { apiKey: 'demo-key', projectId: 'demo-imposter', databaseURL: `http://${emulatorHost}:9001?ns=demo-imposter` }
   : firebaseConfig;

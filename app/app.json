@@ -10,7 +10,7 @@
     "ios": {
       "supportsTablet": true,
       "bundleIdentifier": "com.raman532.imposterplus",
-      "buildNumber": "2"
+      "buildNumber": "6"
     },
     "android": {
       "package": "com.raman532.imposterplus",
