@@ -12,8 +12,10 @@ const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': 
 const params = new URLSearchParams(location.search);
 const code = (params.get('r') || '').toUpperCase().replace(/[^A-Z]/g, '').slice(0, 5);
 
-// ?emu=127.0.0.1 runs against a local Firebase emulator (testing only).
-const emu = params.get('emu');
+// ?emu=127.0.0.1 runs against a local Firebase emulator. Only honoured when the page itself is served
+// from localhost (the end-to-end test); the public page always uses the production project.
+const isLocal = ['127.0.0.1', 'localhost'].includes(location.hostname);
+const emu = isLocal ? params.get('emu') : null;
 const app = initializeApp(emu ? { apiKey: 'demo-key', projectId: 'demo-imposter', databaseURL: `http://${emu}:9001?ns=demo-imposter` } : firebaseConfig);
 const auth = getAuth(app);
 const db = getDatabase(app);
@@ -22,7 +24,7 @@ const R = p => ref(db, `rooms/${code}/${p}`);
 
 // mine: player ids this phone plays for (first = the phone's owner, the rest share the phone)
 const S = { uid: null, meta: undefined, pub: null, players: {}, secrets: {}, votes: {}, mine: [], err: null, online: false, adding: false };
-window.__S = S; // handy for debugging
+if (isLocal) window.__S = S; // state handle for the local end-to-end test only
 const voteOffs = {};
 const presence = new Set();
 
