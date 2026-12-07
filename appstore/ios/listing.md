@@ -54,7 +54,7 @@ No accounts, no ads, no tracking.
 
 ### Keywords (100 bytes, comma separated, no spaces)
 ```
-spy,undercover,group,friends,clue,vote,guess,secret,bluff,deduction,icebreaker,family,qr,hidden,role
+spy,undercover,group,friends,clue,vote,guess,secret,bluff,deduction,icebreaker,family,qr,mystery,role
 ```
 Words already in the name ("imposter", "party", "word", "game") are left out on purpose, since Apple indexes the name too.
 

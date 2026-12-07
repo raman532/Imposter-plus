@@ -37,6 +37,11 @@ references in `web/guest-pick.png`, `web/guest-reveal.png`, `web/guest-vote.png`
 - Use the same fake names in every shot (e.g. Alex, Sam, Priya, Jordan, Mei, Leo) and never real people's names.
 
 ## Rules that get screenshots rejected
+- **Never capture in Expo Go or a development build.** They draw a round blue gear (developer tools) button in the
+  top right corner that does not exist in the App Store build. Apple sees a "settings" button in the screenshots,
+  can't find it in the app, and rejects under Guideline 5.6 (features hidden from review). This is what got
+  builds 5 and 7 rejected. Capture from the TestFlight/App Store build or an EAS production simulator build.
+- Every control in a screenshot must be reachable in the build under review.
 - Status bar showing a carrier or low battery is fine but looks messy; Simulator shows a clean one.
 - No other app's name or UI (avoid naming other social deduction games in captions).
 - No device frames that misrepresent the device, and nothing promising features the app doesn't have.
