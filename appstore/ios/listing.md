@@ -33,13 +33,13 @@ Everyone gets the same secret word, except the imposter, who gets only a hint. T
 
 HOW IT WORKS
 • The host opens Imposter+ and types in the players' names.
-• Everyone scans the QR code with their own phone camera and taps their name. Guests don't need to install anything.
+• Everyone else scans the QR code with their own phone camera. It opens the Imposter+ guest page in their web browser, where they tap their name. Guests don't need to install anything.
 • Press and hold to see your word. The imposter's screen looks exactly like everyone else's, so nobody can peek and tell.
-• Give clues, discuss with the built-in timer, and vote right on your phone.
+• Give clues, discuss with the built-in timer, and vote on your phone (or on the host's phone for players without one).
 
 MADE FOR BIG GROUPS
 • Automatic imposter count: 1, 2 or 3 imposters as the group grows, or set it yourself
-• Names lock once claimed, and guests can rejoin after a reload and see their word again
+• Names lock once claimed, and guests can reload the guest page and see their word again
 • Live vote count, plus hand votes for anyone without a phone
 • No phone? Show a player's card on the host's screen, or let a guest play for a friend on a shared phone
 • Optional category hint for the imposter, who never has to start the clue round
@@ -54,7 +54,7 @@ No accounts, no ads, no tracking.
 
 ### Keywords (100 bytes, comma separated, no spaces)
 ```
-spy,undercover,group,friends,clue,vote,guess,secret,bluff,deduction,icebreaker,family,qr,hidden,role
+spy,undercover,group,friends,clue,vote,guess,secret,bluff,deduction,icebreaker,family,mystery,role
 ```
 Words already in the name ("imposter", "party", "word", "game") are left out on purpose, since Apple indexes the name too.
 

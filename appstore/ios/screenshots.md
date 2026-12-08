@@ -9,7 +9,7 @@ Upload under the version page > Previews and Screenshots. Each size needs **3 to
 |---|---|---|---|
 | **iPhone 6.9"** | Yes | 1320 x 2868, 1290 x 2796 or 1260 x 2736 | iPhone 17 Pro Max / 16 Pro Max / 15 Pro Max simulator |
 | iPhone 6.5" | Only if you skip 6.9" | 1284 x 2778 or 1242 x 2688 | iPhone 11 Pro Max / XS Max |
-| **iPad 13"** | Yes, because `supportsTablet` is `true` in `app/app.json` | 2064 x 2752 or 2048 x 2732 | iPad Pro 13" (M4/M5) simulator |
+| iPad 13" | No: the app is iPhone-only (`supportsTablet` is `false` in `app/app.json`, from build 8) | 2064 x 2752 or 2048 x 2732 | iPad Pro 13" (M4/M5) simulator |
 
 Smaller iPhone and iPad sizes are scaled down from these automatically, so you don't need them.
 
@@ -37,6 +37,11 @@ references in `web/guest-pick.png`, `web/guest-reveal.png`, `web/guest-vote.png`
 - Use the same fake names in every shot (e.g. Alex, Sam, Priya, Jordan, Mei, Leo) and never real people's names.
 
 ## Rules that get screenshots rejected
+- **Never capture in Expo Go or a development build.** They draw a round blue gear (developer tools) button in the
+  top right corner that does not exist in the App Store build. Apple sees a "settings" button in the screenshots,
+  can't find it in the app, and rejects under Guideline 5.6 (features hidden from review). This is what got
+  builds 5 and 7 rejected. Capture from the TestFlight/App Store build or an EAS production simulator build.
+- Every control in a screenshot must be reachable in the build under review.
 - Status bar showing a carrier or low battery is fine but looks messy; Simulator shows a clean one.
 - No other app's name or UI (avoid naming other social deduction games in captions).
 - No device frames that misrepresent the device, and nothing promising features the app doesn't have.
