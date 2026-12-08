@@ -1,8 +1,9 @@
-# Second reply to App Review: Guideline 5.6 (build 1.0.0 (7))
+# Second reply to App Review: Guideline 5.6 (build 1.0.0 (8))
 
-Before sending: replace every iPhone 6.9", 6.3", 6.1" and iPad 13" screenshot with the corrected files
-(project files > appstore-screenshots), then paste the text below into App Review > Messages > Reply to App Review,
-and click Resubmit to App Review. No new build is needed.
+Before sending: on the 1.0 version page, select build 8 in the Build section, delete every old screenshot,
+upload the new iPhone 6.9" screenshots taken from build 8 in TestFlight, paste the updated description and
+keywords from listing.md, then paste the text below into App Review > Messages > Reply to App Review and click
+Resubmit to App Review. With build 8 the app is iPhone-only, so there is no iPad screenshot slot.
 
 ---
 
@@ -10,7 +11,12 @@ Hello App Review team,
 
 Thank you for your patience. We believe we found the cause of the concern, and we have fixed it.
 
-Our App Store screenshots were captured from a development build of the app. The development tools draw a round blue "gear" button in the top right corner of every screen. That button is not part of Imposter+ and does not exist in the build we submitted, so the screenshots showed a control that you could not find in the app. That was our mistake, and it was not an attempt to hide anything. We have replaced every screenshot with clean images that show only what is in the app.
+Our previous App Store screenshots were captured from a development build of the app. The development tools draw a round blue "gear" button in the top right corner of every screen. That button is not part of Imposter+ and does not exist in the build we submitted, so the screenshots showed a control that you could not find in the app. That was our mistake, and it was not an attempt to hide anything.
+
+We have fixed this as follows:
+- All screenshots were deleted and retaken from the App Store build itself (installed through TestFlight), so they show exactly what you will see.
+- The app description now says clearly which features are on the guest web page that other players open in their browser, rather than in the app.
+- Build 1.0.0 (8) is identical to the previous build except that it is now iPhone-only. Our earlier iPad screenshots were phone images, so we removed iPad support rather than show screenshots that don't match.
 
 To be fully transparent about the app itself:
 - Every feature is reachable from the first screen. There are no locked, unlockable, paid, date-gated or region-gated features, no in-app purchases, no ads and no accounts.
