@@ -9,7 +9,7 @@ Upload under the version page > Previews and Screenshots. Each size needs **3 to
 |---|---|---|---|
 | **iPhone 6.9"** | Yes | 1320 x 2868, 1290 x 2796 or 1260 x 2736 | iPhone 17 Pro Max / 16 Pro Max / 15 Pro Max simulator |
 | iPhone 6.5" | Only if you skip 6.9" | 1284 x 2778 or 1242 x 2688 | iPhone 11 Pro Max / XS Max |
-| **iPad 13"** | Yes, because `supportsTablet` is `true` in `app/app.json` | 2064 x 2752 or 2048 x 2732 | iPad Pro 13" (M4/M5) simulator |
+| iPad 13" | No: the app is iPhone-only (`supportsTablet` is `false` in `app/app.json`, from build 8) | 2064 x 2752 or 2048 x 2732 | iPad Pro 13" (M4/M5) simulator |
 
 Smaller iPhone and iPad sizes are scaled down from these automatically, so you don't need them.
 
