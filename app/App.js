@@ -13,6 +13,8 @@ import * as H from './src/host';
 
 const C = { bg: '#14102a', card: '#211a42', card2: '#2c2457', ink: '#f4f0ff', mute: '#a99fd0', accent: '#ffcf4a', teal: '#4ae0c2', bad: '#ff6b8b' };
 const STORE = 'imposter-plus-host';
+// Network steps fail visibly instead of waiting forever.
+const withTimeout = (promise, ms = 15000) => Promise.race([promise, new Promise((_, no) => setTimeout(() => no(new Error('No connection. Check your internet and try again.')), ms))]);
 const tap = () => { if (Platform.OS !== 'web') Haptics.selectionAsync().catch(() => {}); };
 
 export default function App() {
@@ -32,24 +34,36 @@ function Main() {
   const [err, setErr] = useState(null);
   const [saved, setSaved] = useState(null);
   const [code, setCode] = useState(null);
+  const [tries, setTries] = useState(0);
+  const [creating, setCreating] = useState(false);
+  const [createErr, setCreateErr] = useState(null);
 
   useEffect(() => {
     AsyncStorage.getItem(STORE).then(v => setSaved(v ? JSON.parse(v) : {}));
-    if (!isConfigured && !process.env.EXPO_PUBLIC_FB_EMULATOR) { setErr('Firebase is not set up yet. Paste your config into src/firebaseConfig.js.'); return; }
-    signIn().then(setUser).catch(e => setErr('Could not sign in: ' + e.message));
-  }, []);
+    if (!isConfigured && !process.env.EXPO_PUBLIC_FB_EMULATOR) { setErr('The game server is not available.'); return; }
+    withTimeout(signIn()).then(setUser).catch(e => setErr(e.message));
+  }, [tries]);
 
   const remember = patch => { const next = { ...(saved || {}), ...patch }; setSaved(next); AsyncStorage.setItem(STORE, JSON.stringify(next)); };
 
-  if (err) return <View style={s.pad}><Title /><Card><Text style={s.p}>{err}</Text></Card></View>;
-  if (!user || !saved) return <View style={[s.pad, s.center]}><ActivityIndicator color={C.accent} /></View>;
+  if (err) return <View style={s.pad}><Title /><Card><Text style={s.p}>Imposter+ needs an internet connection to start a game.</Text><Text style={[s.small, s.mute]}>{err}</Text></Card>
+    <Btn kind="primary" label="Try again" onPress={() => { setErr(null); setTries(t => t + 1); }} /></View>;
+  if (!user || !saved) return <View style={[s.pad, s.center]}><ActivityIndicator color={C.accent} /><Text style={[s.p, s.mute]}>Connecting…</Text></View>;
   if (code) return <HostGame code={code} uid={user.uid} remember={remember} saved={saved} onLeave={() => setCode(null)} />;
 
   const newGame = async () => {
-    const names = (saved.names || '').split('\n').map(x => x.trim()).filter(Boolean);
-    const c = await H.createRoom(user.uid, saved.settings || DEFAULT_SETTINGS, names);
-    remember({ room: c });
-    setCode(c);
+    if (creating) return;
+    setCreating(true); setCreateErr(null);
+    try {
+      const names = (saved.names || '').split('\n').map(x => x.trim()).filter(Boolean);
+      const c = await withTimeout(H.createRoom(user.uid, saved.settings || DEFAULT_SETTINGS, names));
+      remember({ room: c });
+      setCode(c);
+    } catch (e) {
+      setCreateErr(e.message);
+    } finally {
+      setCreating(false);
+    }
   };
   return (
     <ScrollView contentContainerStyle={s.pad}>
@@ -63,7 +77,8 @@ function Main() {
         <Text style={s.p}>4. One clue each, discuss, vote, and catch the imposter.</Text>
       </Card>
       {saved.room ? <Btn kind="primary" label={`Continue game ${saved.room}`} onPress={() => setCode(saved.room)} /> : null}
-      <Btn kind={saved.room ? 'plain' : 'primary'} label="Host a new game" onPress={newGame} />
+      <Btn kind={saved.room ? 'plain' : 'primary'} label={creating ? 'Creating the game…' : 'Host a new game'} onPress={newGame} />
+      {createErr ? <Text style={[s.p, { color: C.bad }, s.centerText]}>Could not create the game. {createErr}</Text> : null}
     </ScrollView>
   );
 }
@@ -71,6 +86,8 @@ function Main() {
 function HostGame({ code, uid, remember, saved, onLeave }) {
   const room = H.useRoom(code);
   const [busy, setBusy] = useState(false);
+  const [slow, setSlow] = useState(false);
+  useEffect(() => { const t = setTimeout(() => setSlow(true), 15000); return () => clearTimeout(t); }, [code]);
   const act = fn => async (...a) => { if (busy) return; setBusy(true); tap(); try { await fn(...a); } catch (e) { Alert.alert('Oops', e.message); } finally { setBusy(false); } };
 
   // Keep each phone's secret in step when someone joins, leaves, or is reset mid-round.
@@ -82,7 +99,8 @@ function HostGame({ code, uid, remember, saved, onLeave }) {
     if (js !== JSON.stringify(room.secrets || {}) && js !== lastSecrets.current) { lastSecrets.current = js; H.writeSecrets(code, next); }
   }, [room, code]);
 
-  if (!room) return <View style={[s.pad, s.center]}><ActivityIndicator color={C.accent} /><Text style={[s.p, s.mute]}>Opening room {code}…</Text></View>;
+  if (!room) return <View style={[s.pad, s.center]}><ActivityIndicator color={C.accent} /><Text style={[s.p, s.mute]}>Opening room {code}…</Text>
+    {slow ? <><Text style={[s.p, s.mute, s.centerText]}>This is taking longer than usual. Check your internet connection.</Text><Btn label="Back" onPress={onLeave} /></> : null}</View>;
   if (!room.meta || room.meta.hostUid !== uid) {
     return <View style={s.pad}><Title /><Card><Text style={s.p}>Room {code} is not available on this phone anymore.</Text></Card>
       <Btn kind="primary" label="Back" onPress={() => { remember({ room: null }); onLeave(); }} /></View>;
@@ -182,7 +200,7 @@ function JoinCard({ code, room, players, uid, act, collapsible }) {
             })}
           </View>
           <Text style={[s.small, s.mute]}>Someone tapped the wrong name? Hit Reset and they can pick again.</Text>
-          <Text style={[s.small, s.mute]}>No phone? Their card can be shown on this phone during the round, or a guest can tap "Add a player without a phone" to play for them.</Text>
+          <Text style={[s.small, s.mute]}>No phone? Show their card on this phone during the round, and record their vote here.</Text>
           <Text style={s.label}>I'm playing too, as:</Text>
           <Chips options={['', ...players.map(p => p.id)]} labels={['Not playing', ...players.map(p => p.name)]} value={me || ''}
             disabled={id => id && players.find(p => p.id === id).uid && players.find(p => p.id === id).uid !== uid}
